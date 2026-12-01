@@ -571,4 +571,12 @@ select {
     .metric {
         font-size: 48px;
     }
+
+    /* Hide duplicate top navigation tabs on desktop; keep on mobile */
+@media (min-width: 769px) {
+    .tabs,
+    #topNav {
+        display: none !important;
+    }
+}
 }

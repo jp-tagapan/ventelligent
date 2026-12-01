@@ -37,6 +37,7 @@ let online = false;
 let hasData = false;
 let sensorOk = true;
 let ack = false;
+let historyLoaded = false;
 
 let lastUptimeSec = null;
 let lastHeartbeatArrival = 0;
@@ -194,9 +195,9 @@ onValue(statusRef, (snapshot) => {
         if (readings.length > 30) readings.shift();
     }
 
-    // Check if Heat Index status CHANGED (Normal <-> Warning <-> Critical)
+    // ONLY record after existing history has loaded AND status genuinely changed
     const currentStatus = getStatus(heatIndex);
-    if (sensorOk && lastRecordedStatus !== currentStatus) {
+    if (sensorOk && historyLoaded && lastRecordedStatus !== currentStatus) {
         const previousStatus = lastRecordedStatus;
         lastRecordedStatus = currentStatus;
 
@@ -242,18 +243,19 @@ onValue(query(historyRef, limitToLast(100)), (snapshot) => {
         lastRecordedStatus = null;
     } else {
         history = Object.values(val).reverse(); // Newest first
-        if (history.length > 0 && lastRecordedStatus === null) {
+        if (history.length > 0) {
             lastRecordedStatus = history[0].status;
         }
     }
+    historyLoaded = true;
     renderRecentHistory();
     renderFullHistory();
 });
 
-// Check every 5s if ESP32 stopped updating uptimeSec (unplugged/offline check)
+// Check every 5s if ESP32 stopped updating uptimeSec (25s grace period)
 setInterval(() => {
     if (!hasData) return;
-    if (lastHeartbeatArrival > 0 && Date.now() - lastHeartbeatArrival > 15000) {
+    if (lastHeartbeatArrival > 0 && Date.now() - lastHeartbeatArrival > 25000) {
         online = false;
         stopTutt();
         updateUI();
@@ -296,7 +298,6 @@ function getRecommendation(hi) {
 }
 
 function updateUI() {
-    if ($("thresholdLabel")) $("thresholdLabel").textContent = `${HIGH_THRESHOLD}°C`;
     // System & Connection Indicators
     $("liveDot").style.background = online ? "var(--green)" : "var(--red)";
     $("liveDot").style.boxShadow = online ? "0 0 12px var(--green)" : "0 0 12px var(--red)";
@@ -307,6 +308,10 @@ function updateUI() {
             ? `Synced (Uptime: ${lastUptimeSec}s)`
             : "Synced with Firebase"
         : "ESP32 offline";
+
+    if ($("thresholdLabel")) {
+        $("thresholdLabel").textContent = `${HIGH_THRESHOLD}°C`;
+    }
 
     const s = getStatus(heatIndex);
 
@@ -343,7 +348,7 @@ function updateUI() {
         banner.classList.remove("active-banner", "flagged");
     }
 
-    // Vent Status & Animated Fan Icon (spins when ventOn === true, static when false)
+    // Vent Status & Animated Fan Icon
     $("dashFanIcon").classList.toggle("on", ventOn);
     $("ventPageFanIcon").classList.toggle("on", ventOn);
 
