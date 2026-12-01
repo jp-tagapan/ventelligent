@@ -4,8 +4,15 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ventelligent</title>
+    <title>VENTelligent</title>
     <link rel="stylesheet" href="style.css" />
+    <style>
+        @media (min-width: 769px) {
+            #topNav {
+                display: none !important;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -37,7 +44,7 @@
             </div>
         </aside>
 
-        <main>
+        <main>  
             <header class="top">
                 <div>
                     <h1>VENTELLIGENT <span class="pink">Dashboard</span></h1>
@@ -48,12 +55,6 @@
                     Live Monitoring | <span id="clock">--</span>
                 </div>
             </header>
-
-            <nav class="tabs" id="topNav">
-                <button class="active" data-page="dashboard">▦ Dashboard</button>
-                <button data-page="vent">❁ Vent Control</button>
-                <button data-page="history">◷ Alert History</button>
-            </nav>
 
             <div class="alert-banner" id="banner">
                 <div class="alert-icon">⚠️</div>

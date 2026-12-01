@@ -572,8 +572,10 @@ select {
         font-size: 48px;
     }
 
-    /* Hide duplicate top navigation tabs on desktop; keep on mobile */
 @media (min-width: 769px) {
+    header nav,
+    .main nav,
+    .topNav,
     .tabs,
     #topNav {
         display: none !important;
